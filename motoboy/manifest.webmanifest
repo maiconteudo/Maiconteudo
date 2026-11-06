@@ -1,0 +1,15 @@
+{
+  "name": "Corre do Dia — Motoboy",
+  "short_name": "Corre do Dia",
+  "description": "Turno, km, entregas e gastos do motoboy num lugar só.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0f12",
+  "theme_color": "#111418",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
