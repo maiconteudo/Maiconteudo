@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111418">
+  <meta name="description" content="Controle do dia do motoboy: turno, km, entregas e gastos.">
+  <title>Corre do Dia — Motoboy</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ===== CABEÇALHO ===== -->
+  <header class="topbar">
+    <div class="brand">🏍️ <strong>Corre do Dia</strong></div>
+    <div id="gpsBadge" class="badge badge-off" title="Status do GPS">📍 GPS desligado</div>
+  </header>
+
+  <main id="app">
+    <!-- ===== TELA INÍCIO ===== -->
+    <section id="view-home" class="view active">
+
+      <!-- Cartão do turno -->
+      <div class="card shift-card" id="shiftCard">
+        <div class="shift-status" id="shiftStatus">⚪ Turno desligado</div>
+        <div class="timer" id="timer">00:00:00</div>
+        <div class="timer-sub" id="timerSub">Aperte LIGAR para começar o dia</div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <span class="stat-ico">🛣️</span>
+            <span class="stat-val" id="kmVal">0,0</span>
+            <span class="stat-lbl">km</span>
+          </div>
+          <div class="stat">
+            <span class="stat-ico">📦</span>
+            <span class="stat-val" id="countVal">0</span>
+            <span class="stat-lbl">entregas</span>
+          </div>
+          <div class="stat">
+            <span class="stat-ico">💰</span>
+            <span class="stat-val" id="netVal">R$ 0</span>
+            <span class="stat-lbl">lucro</span>
+          </div>
+        </div>
+
+        <button id="btnPower" class="btn-power off">⏻ LIGAR</button>
+        <button id="btnAvail" class="btn-avail hidden">🟢 Disponível — tocar p/ pausar</button>
+      </div>
+
+      <!-- Botões rápidos -->
+      <div class="quick-grid" id="quickGrid">
+        <button class="quick quick-earn" data-open="ganho">➕ Entrega / Ganho</button>
+        <button class="quick quick-spend" data-open="gasto">➖ Gasto</button>
+      </div>
+
+      <!-- Lançamentos do turno -->
+      <div class="card">
+        <div class="card-title">🧾 Lançamentos de hoje</div>
+        <ul class="entries" id="entryList"></ul>
+        <p class="empty" id="entryEmpty">Nenhum lançamento ainda.</p>
+      </div>
+
+      <p class="hint">💡 Mantenha o app aberto com a tela ligada durante o turno para o GPS contar os km com precisão. O app evita que a tela apague sozinha.</p>
+    </section>
+
+    <!-- ===== TELA HISTÓRICO ===== -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="card-title">📅 Dias anteriores</div>
+        <div class="week-total" id="weekTotal"></div>
+        <ul class="history" id="historyList"></ul>
+        <p class="empty" id="historyEmpty">Nenhum dia fechado ainda.</p>
+      </div>
+    </section>
+
+    <!-- ===== TELA AJUSTES ===== -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="card-title">⚙️ Ajustes da moto</div>
+        <label class="field">
+          <span>🏍️ Consumo da moto (km por litro)</span>
+          <input id="setKmL" type="number" inputmode="decimal" step="0.1" min="1">
+        </label>
+        <label class="field">
+          <span>⛽ Preço da gasolina (R$/litro)</span>
+          <input id="setFuel" type="number" inputmode="decimal" step="0.01" min="0">
+        </label>
+        <label class="field">
+          <span>🎯 Meta de lucro do dia (R$)</span>
+          <input id="setGoal" type="number" inputmode="decimal" step="1" min="0">
+        </label>
+        <label class="field check">
+          <input id="setWake" type="checkbox">
+          <span>🔆 Manter a tela ligada durante o turno</span>
+        </label>
+        <button class="btn btn-primary" id="btnSaveSettings">💾 Salvar ajustes</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">❓ Como funciona</div>
+        <ul class="help">
+          <li><b>⏻ LIGAR</b> começa o turno: o relógio e o GPS começam a contar.</li>
+          <li><b>🟢 Disponível / 🟡 Pausa</b>: separa o tempo rodando do tempo parado (almoço, descanso).</li>
+          <li><b>➕ Entrega</b>: escolha a plataforma (iFood, 99Food, grupo, particular, fixo) e o valor.</li>
+          <li><b>➖ Gasto</b>: gasolina, marmita, bebida, manutenção...</li>
+          <li><b>⛽ Combustível</b>: se você não lançar abastecimento, o app calcula pelo km rodado × preço da gasolina ÷ consumo da moto.</li>
+          <li><b>⏻ DESLIGAR</b> fecha o dia e mostra o resumo com o lucro líquido.</li>
+          <li>Tudo fica salvo no celular, mesmo sem internet. Se fechar o app sem querer, o turno continua ao abrir de novo.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💾 Backup</div>
+        <p class="muted">Os dados ficam só neste celular. Faça backup de vez em quando.</p>
+        <div class="row">
+          <button class="btn" id="btnExport">⬇️ Exportar</button>
+          <button class="btn" id="btnImport">⬆️ Importar</button>
+          <button class="btn" id="btnCsv">📊 Planilha (CSV)</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== NAVEGAÇÃO INFERIOR ===== -->
+  <nav class="tabbar">
+    <button class="tab active" data-view="home">🏠<span>Início</span></button>
+    <button class="tab" data-view="history">📅<span>Histórico</span></button>
+    <button class="tab" data-view="settings">⚙️<span>Ajustes</span></button>
+  </nav>
+
+  <!-- ===== FOLHA DE LANÇAMENTO ===== -->
+  <div class="sheet-backdrop hidden" id="entrySheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="sheetTitle">➕ Nova entrega</h2>
+        <button class="icon-btn" data-close>✕</button>
+      </div>
+      <div class="chips" id="catChips"></div>
+      <div class="money-input">
+        <span>R$</span>
+        <input id="amount" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off">
+      </div>
+      <div class="quick-values" id="quickValues"></div>
+      <input id="note" class="note" type="text" placeholder="📝 Observação (opcional) — ex: bairro, cliente">
+      <button class="btn btn-primary btn-big" id="btnSaveEntry">✅ Salvar</button>
+    </div>
+  </div>
+
+  <!-- ===== RESUMO DO DIA ===== -->
+  <div class="sheet-backdrop hidden" id="summarySheet">
+    <div class="sheet sheet-tall">
+      <div class="sheet-head">
+        <h2 id="summaryTitle">📊 Resumo do dia</h2>
+        <button class="icon-btn" data-close>✕</button>
+      </div>
+      <div id="summaryBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== CONFIRMAÇÃO ===== -->
+  <div class="sheet-backdrop hidden" id="confirmSheet">
+    <div class="sheet">
+      <h2 id="confirmText">Tem certeza?</h2>
+      <div class="row">
+        <button class="btn" id="confirmNo">Cancelar</button>
+        <button class="btn btn-danger" id="confirmYes">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
